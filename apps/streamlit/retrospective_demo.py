@@ -41,6 +41,8 @@ def load_holdout():
 
 def main():
     st.set_page_config(page_title="RepoScope · Demo ML", layout="wide")
+    if st.get_option("server.baseUrlPath") == "ml":
+        st.html('<a href="/" target="_self">← Về trang demo</a>')
     st.title("Dự báo lượt star")
     try:
         manifest, lock, metrics, samples, names = load_holdout()
