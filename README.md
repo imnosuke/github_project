@@ -1,6 +1,6 @@
 # RepoScope
 
-RepoScope là đồ án chạy local để phân tích hoạt động GitHub và dự báo số lượt star mới trong 30 ngày cho 20 repo được theo dõi. Dữ liệu sự kiện lấy từ [GH Archive](https://www.gharchive.org/). Bản demo gồm Overview, Repository Explorer, Growth Analytics, Pipeline Health và đánh giá ML-03/04. APP-08 và APP-09 nằm trong [backlog mở rộng](docs/app-ml/plan.md).
+RepoScope là đồ án chạy local để phân tích hoạt động GitHub và dự báo số lượt star mới trong 30 ngày cho 20 repo được theo dõi. Dữ liệu sự kiện lấy từ [GH Archive](https://www.gharchive.org/). Bản demo gồm Overview, Repository Explorer, Growth Analytics, và Pipeline Health. APP-08 và APP-09 nằm trong [backlog mở rộng](docs/app-ml/plan.md).
 
 ## Chạy demo local
 
@@ -21,7 +21,6 @@ Lần đầu Docker tải và build các image. Airflow và Superset tiếp tụ
 | Đường dẫn | Nội dung | Nguồn dữ liệu |
 | --- | --- | --- |
 | [`/reposcope`](http://127.0.0.1:8089/reposcope) | Overview, Explorer và Growth Analytics | Snapshot GH Archive của 20 repo |
-| [`/ml`](http://127.0.0.1:8089/ml) | Đánh giá hồi cứu và dự báo lượt star 30 ngày | Kết quả holdout và batch tạo từ snapshot GH Archive |
 | [`/airflow`](http://127.0.0.1:8089/airflow) | Điều phối và theo dõi DAG | Metadata của Airflow local |
 | [`/superset`](http://127.0.0.1:8089/superset) | Dashboard GitHub Archive Gold Analytics | Gold của ClickHouse trong stack đang chạy |
 | [`/pipeline`](http://127.0.0.1:8089/pipeline) | Pipeline Health trong RepoScope | Bản xuất Airflow đã lưu kèm hồ sơ nghiệm thu |
@@ -32,7 +31,7 @@ Caddy publish một cổng trên loopback. Có thể đặt `REPOSCOPE_DEMO_PORT
 
 ```bash
 docker compose -f docker-compose.yaml -f docker-compose.demo.yaml ps -a
-docker compose -f docker-compose.yaml -f docker-compose.demo.yaml logs --tail 40 airflow-scheduler superset demo-ml
+docker compose -f docker-compose.yaml -f docker-compose.demo.yaml logs --tail 40 airflow-scheduler superset
 docker compose -f docker-compose.yaml -f docker-compose.demo.yaml down
 ```
 
@@ -48,7 +47,6 @@ flowchart LR
     Gateway -->|/airflow| Airflow["Airflow webserver"]
     Gateway -->|/superset| Superset["Superset"]
     Gateway -->|"/reposcope · /pipeline"| RepoScope["Streamlit RepoScope"]
-    Gateway -->|/ml| ML["Streamlit ML"]
 
     Airflow --> PostgreSQL["PostgreSQL · metadata Airflow"]
     Scheduler["Airflow scheduler · LocalExecutor"] --> PostgreSQL
@@ -57,7 +55,6 @@ flowchart LR
     Superset -->|truy vấn Gold| ClickHouse
     RepoScope --> AnalyticsSnapshot["Snapshot phân tích · 20 repo"]
     RepoScope --> RunExport["Bản xuất Airflow đã lưu"]
-    ML --> MLSnapshot["Snapshot ML và batch local"]
 ```
 
 ### Luồng dữ liệu Medallion
@@ -112,7 +109,7 @@ python -m ml.local_batch --output ml/runs/ml04-local.json
 python -m streamlit run apps/streamlit/retrospective_demo.py --server.address 127.0.0.1 --server.port 8505
 ```
 
-Nếu đã có `ml/runs/ml04-local.json`, chạy thẳng lệnh Streamlit để mở kết quả đã tạo. Đường dẫn `/ml` trong Compose dùng batch riêng trong container.
+Nếu đã có `ml/runs/ml04-local.json`, chạy thẳng lệnh Streamlit để mở kết quả đã tạo. Demo ML chạy riêng bằng lệnh trên.
 
 ## Kiểm chứng và tài liệu
 
