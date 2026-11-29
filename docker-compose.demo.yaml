@@ -77,6 +77,20 @@ services:
       - apps/streamlit/app.py
       - --server.baseUrlPath=reposcope
 
+  demo-ml:
+    <<: *demo-streamlit
+    environment:
+      APP_ML_BATCH_FILE: /tmp/ml04-local.json
+      APP_SNAPSHOT_DIR: /workspace/ml/datasets/gharchive-2026-11-28/snapshot
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        if [ ! -f "$$APP_ML_BATCH_FILE" ]; then
+          python -m ml.local_batch --output "$$APP_ML_BATCH_FILE"
+        fi
+        exec python -m streamlit run apps/streamlit/retrospective_demo.py --server.baseUrlPath=ml
+
   demo-gateway:
     image: caddy:2-alpine
     ports:
@@ -86,6 +100,7 @@ services:
       - ./demo/index.html:/srv/index.html:ro
     depends_on:
       - demo-reposcope
+      - demo-ml
       - airflow-webserver
       - superset
     restart: unless-stopped

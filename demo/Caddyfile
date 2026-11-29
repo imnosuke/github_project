@@ -4,6 +4,7 @@
 
 :8080 {
 	redir /reposcope /reposcope/ 308
+	redir /ml /ml/ 308
 	redir /airflow /airflow/ 308
 	redir /pipeline /reposcope/?page=pipeline 302
 
@@ -19,9 +20,8 @@
 		reverse_proxy demo-reposcope:8501
 	}
 
-	@ml path /ml /ml/*
-	handle @ml {
-		respond 404
+	handle /ml/* {
+		reverse_proxy demo-ml:8501
 	}
 
 	handle /airflow/* {
