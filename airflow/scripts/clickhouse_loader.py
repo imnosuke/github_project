@@ -76,6 +76,7 @@ def load_minio_parquet_to_bronze(
     bucket_name: str = None,
     layer_prefix: str = "bronze/events_parquet",
     repository_ids=None,
+    expected_records: int = None,
 ) -> int:
     """
     Sử dụng hàm `s3()` tích hợp của ClickHouse để đọc trực tiếp file Parquet từ MinIO
@@ -144,6 +145,24 @@ def load_minio_parquet_to_bronze(
         database="bronze",
     )
     inserted_rows = int(count_str or 0)
+    if expected_records is not None and inserted_rows != expected_records:
+        parquet_stats = execute_clickhouse_sql(
+            f"""
+            SELECT count(), countDistinct(ifNull(event_id, ''), ifNull(created_at, ''))
+            FROM s3('{s3_http_url}', '{minio_access_key}', '{minio_secret_key}', 'Parquet')
+            """,
+            database="bronze",
+        ).split()
+        parquet_raw, parquet_distinct = int(parquet_stats[0]), int(parquet_stats[1])
+        if parquet_raw != expected_records or inserted_rows != parquet_distinct:
+            raise RuntimeError(
+                f"Bronze count differs from uploaded Parquet for {date_str}-{hour} "
+                f"(bronze_final={inserted_rows}, parquet_distinct={parquet_distinct}, parquet_raw={parquet_raw}, expected={expected_records})"
+            )
+        logger.warning(
+            f"GH Archive có {parquet_raw - parquet_distinct} bản ghi trùng khóa (event_id, created_at) trong '{filename}' "
+            f"(raw={parquet_raw}, distinct/bronze_final={inserted_rows})."
+        )
     logger.info(
         f"Đã nạp thành công {inserted_rows:,} dòng từ '{filename}' vào bảng bronze.gharchive_events!"
     )

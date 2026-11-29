@@ -44,7 +44,7 @@ DBT_PROJECT_DIR = "/opt/airflow/dbt_gharchive"
 @dag(
     dag_id="gharchive_to_minio_hourly",
     description="Pipeline GH Archive -> MinIO Parquet -> ClickHouse (Bronze -> dbt Silver -> dbt Gold)",
-    schedule="@hourly",
+    schedule=os.getenv("GHARCHIVE_DAG_SCHEDULE") or None,
     start_date=datetime(2025, 1, 1),
     catchup=False,
     max_active_runs=1,
@@ -234,9 +234,9 @@ def gharchive_medallion_pipeline():
                 bucket_name=bucket_name,
                 layer_prefix=meta.get("parquet_layer", "bronze/events_parquet"),
                 repository_ids=repo_ids,
+                expected_records=item["records"],
             )
-            if inserted_rows != item["records"]:
-                raise RuntimeError(f"Bronze count differs from uploaded Parquet for {item['date_str']}-{item['hour']}")
+            item["records"] = inserted_rows
             total_inserted += inserted_rows
 
         return {
