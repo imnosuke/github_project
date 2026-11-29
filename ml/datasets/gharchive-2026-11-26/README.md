@@ -12,7 +12,7 @@ Bộ dữ liệu hợp nhất theo hợp đồng APP-02 cho cùng phạm vi **20
 
 - **Tổng khung ngày:** `695` ngày liên tục (`2025-01-01` → `2026-11-26` UTC), `13.900` dòng repo-ngày, **0 ngày `missing`**.
 - **Ngày đủ 24/24 tệp giờ:** `692` ngày (toàn bộ `294/294` ngày của đợt backfill 2026 đều đủ 24/24h).
-- **Trạng thái APP-02:** `342` ngày `complete`, `353` ngày `provisional` (đủ 24/24 giờ nhưng thiếu cờ `merged` trên một số `PullRequestEvent` đóng từ nguồn GH Archive), `0` ngày `missing`.
+- **Trạng thái APP-02:** `421` ngày `complete`, `274` ngày `provisional`, `0` ngày `missing`. Đối chiếu lịch sử đóng và merge công khai trên GitHub bổ sung kết quả cho 489 cặp repo-ngày. Chỉ công bố hai chỉ số PR khi toàn bộ sự kiện đóng PR của cặp repo-ngày có trạng thái xác định.
 - **Tổng hoạt động ghi nhận:** `1.856.299` sự kiện và `105.737` lượt star.
 - **Bằng chứng pipeline:** [app10-airflow-runs.json](de-evidence/app10-airflow-runs.json) (`305` lượt chạy Airflow xuất từ metadata thực tế).
 

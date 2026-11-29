@@ -1,5 +1,5 @@
 """Local Streamlit application for repository analytics."""
-from datetime import date
+from datetime import date, timedelta
 import hashlib
 import json
 import os
@@ -24,6 +24,10 @@ st.set_page_config(page_title="RepoScope · GitHub Analytics", page_icon="📊",
 def load_adapter(source, directory, interface_version, connection_key=None):
     # Include the consumer interface in the cache key across hot reloads.
     return get_adapter(source=source, directory=directory)
+
+
+def set_date_range(start, end):
+    st.session_state.date_range = (start, end)
 
 
 def main():
@@ -85,7 +89,15 @@ def main():
     elif expected and latest < expected:
         st.warning(f"Dữ liệu trễ · Có đến {latest} · Mốc kỳ vọng {expected} UTC")
 
-    selected = st.sidebar.date_input("Khoảng ngày (UTC)", value=default_date_range(adapter, lower, upper, latest),
+    default_range = default_date_range(adapter, lower, upper, latest)
+    short, month = st.sidebar.columns(2)
+    short.button("7 ngày", on_click=set_date_range, args=(max(lower, upper - timedelta(days=6)), upper))
+    month.button("30 ngày", on_click=set_date_range, args=(max(lower, upper - timedelta(days=29)), upper))
+    full, reset = st.sidebar.columns(2)
+    full.button("Toàn bộ", on_click=set_date_range, args=(lower, upper))
+    reset.button("Đặt lại", on_click=set_date_range, args=default_range)
+
+    selected = st.sidebar.date_input("Khoảng ngày (UTC)", value=default_range,
                                      min_value=lower, max_value=upper, key="date_range")
     with st.sidebar.expander("Thông tin nguồn"):
         st.caption(f"Bản dữ liệu · {envelope['publication_id']}")

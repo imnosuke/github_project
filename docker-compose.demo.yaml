@@ -81,7 +81,7 @@ services:
     <<: *demo-streamlit
     environment:
       APP_ML_BATCH_FILE: /tmp/ml04-local.json
-      APP_SNAPSHOT_DIR: /workspace/ml/datasets/gharchive-2026-11-26/snapshot
+      APP_SNAPSHOT_DIR: /workspace/ml/datasets/gharchive-2026-11-28/snapshot
     command:
       - /bin/sh
       - -ec

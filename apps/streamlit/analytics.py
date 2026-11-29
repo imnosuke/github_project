@@ -32,7 +32,11 @@ def overview_data(adapter: DataAdapter, start, end):
 
 
 def render_overview(adapter: DataAdapter, start, end):
-    tracked, totals, trend = overview_data(adapter, start, end)
+    result = adapter.overview(start, end, observed=True)
+    tracked, totals, trend = result["tracked_repositories"], result["totals"], result["trend"]
+    days = result["days_with_metrics"]
+    if totals is not None:
+        st.caption(f"Số liệu ghi nhận từ {days}/{len(trend)} ngày đủ tệp giờ và có số liệu hoạt động.")
     cols = st.columns(5)
     cols[0].metric("Repo theo dõi", f"{tracked:,}", border=True)
     for col, (field, label) in zip(cols[1:], {"active_repositories": "Repo có hoạt động", **OVERVIEW_METRICS}.items()):

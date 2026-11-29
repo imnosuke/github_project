@@ -29,6 +29,7 @@ class OverviewData(TypedDict):
     tracked_repositories: int
     totals: dict[str, int] | None
     trend: pd.DataFrame
+    days_with_metrics: int
 
 
 class DataAdapter(Protocol):
@@ -44,7 +45,7 @@ class DataAdapter(Protocol):
     def day_status(self, start: str, end: str) -> pd.DataFrame: ...
     def repository_catalog(self) -> pd.DataFrame: ...
     def registry_history(self) -> pd.DataFrame: ...
-    def overview(self, start: str, end: str) -> OverviewData: ...
+    def overview(self, start: str, end: str, *, observed: bool = False) -> OverviewData: ...
     def list_repositories(self, query: str = "", offset: int = 0, limit: int = 20) -> pd.DataFrame: ...
     def repository_detail(self, repository_id: int) -> dict: ...
     def time_series(self, repository_id: int, start: str, end: str) -> pd.DataFrame: ...
@@ -163,7 +164,7 @@ class FixtureAdapter:
             ["repository_id", "tracking_start_date"]
         ).copy()
 
-    def overview(self, start: str, end: str) -> OverviewData:
+    def overview(self, start: str, end: str, *, observed: bool = False) -> OverviewData:
         self._validate_range(start, end)
         registry = self.tables["repository_registry"]
         scoped = registry[(registry.tracking_start_date <= end)
@@ -173,19 +174,25 @@ class FixtureAdapter:
         statuses = self.tables["daily_data_status"]
         statuses = statuses[statuses.date.between(start, end)]
         expected = set(pd.date_range(start, end).strftime("%Y-%m-%d"))
-        valid = set(statuses.date) == expected and (statuses.status == "complete").all()
         totals = None
         fields = ["total_events", "star_events", "fork_events"]
-        if valid and not rows[fields].isna().any().any():
+        complete_dates = set(statuses.loc[statuses.status == "complete", "date"])
+        dates_with_metrics = complete_dates
+        if observed:
+            full_days = statuses.status.eq("provisional") & statuses.processed_files.eq(statuses.expected_files)
+            known_rows = rows.dropna(subset=fields)
+            dates_with_metrics = complete_dates | (set(statuses.loc[full_days, "date"]) & set(known_rows.date))
+            rows = known_rows[known_rows.date.isin(dates_with_metrics)]
+        valid_totals = bool(dates_with_metrics) if observed else complete_dates == expected
+        if valid_totals and not rows[fields].isna().any().any():
             totals = {field: int(rows[field].sum()) for field in fields}
             totals["active_repositories"] = int(rows.loc[rows.total_events > 0, "repository_id"].nunique())
         trend = rows.groupby("date")[fields].sum(min_count=1).reindex(sorted(expected))
-        complete_dates = set(statuses.loc[statuses.status == "complete", "date"])
-        trend.loc[~trend.index.isin(complete_dates), fields] = float("nan")
+        trend.loc[~trend.index.isin(dates_with_metrics), fields] = float("nan")
         # Complete days with no tracked activity are known zeros, not missing days.
         trend.loc[trend.index.isin(complete_dates), fields] = trend.loc[trend.index.isin(complete_dates), fields].fillna(0)
         return OverviewData(tracked_repositories=int(scoped.repository_id.nunique()), totals=totals,
-                                trend=trend.rename_axis("date").reset_index())
+                            trend=trend.rename_axis("date").reset_index(), days_with_metrics=len(dates_with_metrics))
 
     def list_repositories(self, query="", offset=0, limit=20):
         if offset < 0 or not 1 <= limit <= 1000:

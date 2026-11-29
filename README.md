@@ -98,6 +98,7 @@ Một giờ đủ cho ca kiểm tra ingest tới Gold. Một ngày chỉ có m�
 | [Snapshot 2025](ml/datasets/gharchive-2025-11-16/snapshot/manifest.json) | 20 repo, từ 01/01 đến 16/11/2025 UTC, lấy từ commit `1e205c6c`. Các checkpoint giờ của đợt crawl nằm trên nhánh [`feature/ml-gharchive-backfill-checkpoints`](https://github.com/imnosuke/github_project/tree/feature/ml-gharchive-backfill-checkpoints). |
 | [Holdout ML-03](ml/datasets/gharchive-2026-02-05/README.md) | 20 repo, 89 ngày và 2.136 tệp giờ từ 09/11/2025 đến 05/02/2026 UTC. Kèm phạm vi, độ phủ, checksum và kết quả đánh giá đã khóa. |
 | [Batch ML-04](docs/app-ml/DEMO-defense.md) | Dùng 720 tệp giờ cuối của bộ holdout để dự báo cho 20 repo trong kỳ 06/02–07/03/2026 UTC. Container tạo batch khi khởi động lần đầu. |
+| [Snapshot mới cho Demo ML](ml/datasets/gharchive-2026-11-28/README.md) | 20 repo, dữ liệu đến 28/11/2026 UTC. Dùng cho phép đánh giá ML-03 chỉ dựa vào lượt star và dự báo Persistence mới nhất của ML-04. |
 
 ML-03 so sánh Persistence 30 ngày và Ridge Regression bằng hai holdout hồi cứu. Ở holdout gần nhất, MAE của Persistence là **28,07** và Ridge là **53,79** lượt star mỗi repo. ML-04 dùng Persistence. Đối chiếu batch với số star thực tế trong kỳ dự báo cho **MAE 42,85 lượt star/repo** và **WAPE 28,65%**. Xem [kết quả ML-03](docs/app-ml/ML-03-retrospective-results.md) và [phép đối chiếu ML-04](docs/app-ml/DEMO-defense.md#đối-chiếu-batch-ml-04-với-số-lượt-star-thực-tế).
 
