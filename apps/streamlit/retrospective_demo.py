@@ -12,7 +12,7 @@ import streamlit as st
 
 
 DATASET = Path(__file__).resolve().parents[2] / "ml/datasets/gharchive-2026-02-05"
-UNIFIED_SNAPSHOT = Path(__file__).resolve().parents[2] / "ml/datasets/gharchive-2026-07-21/snapshot"
+UNIFIED_SNAPSHOT = Path(__file__).resolve().parents[2] / "ml/datasets/gharchive-2026-11-26/snapshot"
 METRICS = {"persistence": "Persistence 30 ngày", "ridge": "Ridge"}
 
 

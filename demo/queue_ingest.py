@@ -15,7 +15,7 @@ if SCRIPTS_DIR not in sys.path:
 
 
 def seed_committed_snapshot():
-    snapshot_dir = Path(os.getenv("APP_SNAPSHOT_DIR", "/opt/airflow/datasets/gharchive-2026-07-21/snapshot"))
+    snapshot_dir = Path(os.getenv("APP_SNAPSHOT_DIR", "/opt/airflow/datasets/gharchive-2026-11-26/snapshot"))
     if not (snapshot_dir / "manifest.json").exists():
         print(f"Committed snapshot not found at {snapshot_dir}; skipping ClickHouse seed.")
         return

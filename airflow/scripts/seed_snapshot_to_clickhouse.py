@@ -15,7 +15,7 @@ from clickhouse_loader import execute_clickhouse_sql
 logger = logging.getLogger("seed_snapshot_to_clickhouse")
 
 MAX_APP02_DAYS = 366
-DEFAULT_SNAPSHOT_DIR = Path("/opt/airflow/datasets/gharchive-2026-07-21/snapshot")
+DEFAULT_SNAPSHOT_DIR = Path("/opt/airflow/datasets/gharchive-2026-11-26/snapshot")
 DEFAULT_SCHEMA_PATH = Path("/opt/airflow/app-02-serving-schema.sql")
 
 GOLD_DDL = """

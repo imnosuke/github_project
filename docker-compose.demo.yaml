@@ -47,7 +47,7 @@ services:
       clickhouse:
         condition: service_healthy
     environment:
-      APP_SNAPSHOT_DIR: /opt/airflow/datasets/gharchive-2026-07-21/snapshot
+      APP_SNAPSHOT_DIR: /opt/airflow/datasets/gharchive-2026-11-26/snapshot
       APP02_SCHEMA_PATH: /opt/airflow/app-02-serving-schema.sql
     volumes:
       - ./demo/queue_ingest.py:/opt/airflow/demo/queue_ingest.py:ro
@@ -67,8 +67,8 @@ services:
     <<: *demo-streamlit
     environment:
       APP_DATA_SOURCE: snapshot
-      APP_SNAPSHOT_DIR: /workspace/ml/datasets/gharchive-2026-07-21/snapshot
-      APP_PIPELINE_RUNS_FILE: /workspace/ml/datasets/gharchive-2026-07-21/de-evidence/app10-airflow-runs.json
+      APP_SNAPSHOT_DIR: /workspace/ml/datasets/gharchive-2026-11-26/snapshot
+      APP_PIPELINE_RUNS_FILE: /workspace/ml/datasets/gharchive-2026-11-26/de-evidence/app10-airflow-runs.json
     command:
       - python
       - -m
@@ -81,7 +81,7 @@ services:
     <<: *demo-streamlit
     environment:
       APP_ML_BATCH_FILE: /tmp/ml04-local.json
-      APP_SNAPSHOT_DIR: /workspace/ml/datasets/gharchive-2026-07-21/snapshot
+      APP_SNAPSHOT_DIR: /workspace/ml/datasets/gharchive-2026-11-26/snapshot
     command:
       - /bin/sh
       - -ec

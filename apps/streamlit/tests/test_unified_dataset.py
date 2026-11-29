@@ -10,7 +10,7 @@ from apps.streamlit.data import get_adapter
 
 
 ROOT = Path(__file__).resolve().parents[3]
-UNIFIED_DIR = ROOT / "ml/datasets/gharchive-2026-07-21"
+UNIFIED_DIR = ROOT / "ml/datasets/gharchive-2026-11-26"
 SNAPSHOT_DIR = UNIFIED_DIR / "snapshot"
 RUNS_FILE = UNIFIED_DIR / "de-evidence/app10-airflow-runs.json"
 APP = ROOT / "apps/streamlit/app.py"
@@ -19,13 +19,14 @@ APP = ROOT / "apps/streamlit/app.py"
 def test_unified_snapshot_contract_and_checksums():
     manifest = json.loads((SNAPSHOT_DIR / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["from"] == "2025-01-01"
-    assert manifest["through"] == "2026-07-21"
+    assert manifest["through"] == "2026-11-26"
+    assert manifest["missing_dates"] == []
     for filename, expected_sha in manifest["files"].items():
         actual_sha = sha256((SNAPSHOT_DIR / filename).read_bytes()).hexdigest()
         assert actual_sha == expected_sha, f"Checksum mismatch for {filename}"
 
     adapter = get_adapter("snapshot", SNAPSHOT_DIR)
-    assert adapter.date_bounds() == ("2025-01-01", "2026-07-21")
+    assert adapter.date_bounds() == ("2025-01-01", "2026-11-26")
     assert len(adapter.repository_catalog()) == 20
     growth = adapter.growth_ranking("2025-08-17", window=30)
     assert len(growth) == 20
@@ -41,7 +42,7 @@ def test_unified_snapshot_and_pipeline_runs_render_in_reposcope(monkeypatch):
 
     app.sidebar.radio(key="page").set_value("Pipeline Health").run(timeout=30)
     assert not app.error and not app.exception
-    assert app.dataframe and len(app.dataframe[0].value) > 100
+    assert app.dataframe and len(app.dataframe[0].value) > 250
 
 
 def test_seed_snapshot_builders_produce_valid_gold_and_app02_window():
@@ -59,11 +60,11 @@ def test_seed_snapshot_builders_produce_valid_gold_and_app02_window():
     gold_rows = seeder.build_gold_rows(registry, metrics, existing_dates={"2025-01-15"})
     assert gold_rows
     assert all(row["event_date"] != "2025-01-15" for row in gold_rows)
-    assert any(row["event_date"] == "2026-07-21" for row in gold_rows)
+    assert any(row["event_date"] == "2026-11-26" for row in gold_rows)
 
     marker, tables = seeder.build_app02_publication(manifest, registry, metadata, statuses, metrics)
-    assert marker["start_date"] == "2025-07-21"
-    assert marker["end_date"] == "2026-07-21"
+    assert marker["start_date"] == "2025-11-26"
+    assert marker["end_date"] == "2026-11-26"
     assert marker["status_rows"] == 366
     assert marker["metric_rows"] == 366 * 20
     assert marker["registry_rows"] == 20

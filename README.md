@@ -76,7 +76,7 @@ Stack ghép Airflow 2.9.3 (LocalExecutor), PostgreSQL cho metadata, Silo tương
 
 ## Pipeline dữ liệu
 
-DAG `gharchive_to_minio_hourly` hỗ trợ lịch theo giờ (`GHARCHIVE_DAG_SCHEDULE`, mặc định `@hourly`; đặt rỗng để chạy thuần backfill) và tắt catchup. Khi demo khởi động, `demo-first-run` nạp idempotent toàn bộ snapshot hợp nhất (`2025-01-01` → `2026-07-21` UTC) vào ClickHouse (`gold.gold_repo_daily_activity` cho Superset và `app_serving.*` theo hợp đồng APP-02), đồng thời xếp một lượt fetch trực tiếp cho **14:00 UTC ngày 15/01/2025** nếu run `reposcope-demo__2025-01-15T14` chưa tồn tại. Demo bật publication APP-02 bằng registry gồm 20 repo.
+DAG `gharchive_to_minio_hourly` hỗ trợ lịch theo giờ (`GHARCHIVE_DAG_SCHEDULE`, mặc định `@hourly`; đặt rỗng để chạy thuần backfill) và tắt catchup. Khi demo khởi động, `demo-first-run` nạp idempotent toàn bộ snapshot hợp nhất (`2025-01-01` → `2026-11-26` UTC) vào ClickHouse (`gold.gold_repo_daily_activity` cho Superset và `app_serving.*` theo hợp đồng APP-02), đồng thời xếp một lượt fetch trực tiếp cho **14:00 UTC ngày 15/01/2025** nếu run `reposcope-demo__2025-01-15T14` chưa tồn tại. Demo bật publication APP-02 bằng registry gồm 20 repo.
 
 Để chạy lại một giờ cụ thể, mở [Airflow](http://127.0.0.1:8089/airflow), chọn DAG, bấm **Trigger DAG w/ config** rồi nhập:
 
@@ -94,7 +94,7 @@ Một giờ đủ cho ca kiểm tra ingest tới Gold. Một ngày chỉ có m�
 
 | Bộ dữ liệu | Phạm vi và cách dùng |
 | --- | --- |
-| [Snapshot Hợp nhất RepoScope](ml/datasets/gharchive-2026-07-21/README.md) | **20 repo, 567 ngày từ `2025-01-01` đến `2026-07-21` UTC** (`563` ngày đủ 24/24 giờ, `1,79` triệu sự kiện, `103.964` lượt star), nối liền chặng 2025 (`2025-11-16`), holdout ML-03 (`2026-02-05`) và đợt backfill Airflow/ClickHouse Gold (`2026-02-06` → `2026-07-21`). Dùng làm nguồn mặc định cho RepoScope, ClickHouse/Superset (`demo-first-run`) và tab dự báo mới nhất trong Demo ML. |
+| [Snapshot Hợp nhất RepoScope](ml/datasets/gharchive-2026-11-26/README.md) | **20 repo, 695 ngày liên tục từ `2025-01-01` đến `2026-11-26` UTC** (`692` ngày đủ 24/24 giờ, `0` ngày `missing`, `1,86` triệu sự kiện, `105.737` lượt star), nối liền chặng 2025 (`2025-11-16`), holdout ML-03 (`2026-02-05`) và trọn bộ 294 ngày backfill Airflow/ClickHouse Gold (`2026-02-06` → `2026-11-26`). Dùng làm nguồn mặc định cho RepoScope, ClickHouse/Superset (`demo-first-run`) và tab dự báo mới nhất trong Demo ML. |
 | [Snapshot 2025](ml/datasets/gharchive-2025-11-16/snapshot/manifest.json) | 20 repo, từ 01/01 đến 16/11/2025 UTC, lấy từ commit `1e205c6c`. Các checkpoint giờ của đợt crawl nằm trên nhánh [`feature/ml-gharchive-backfill-checkpoints`](https://github.com/imnosuke/github_project/tree/feature/ml-gharchive-backfill-checkpoints). |
 | [Holdout ML-03](ml/datasets/gharchive-2026-02-05/README.md) | 20 repo, 89 ngày và 2.136 tệp giờ từ 09/11/2025 đến 05/02/2026 UTC. Kèm phạm vi, độ phủ, checksum và kết quả đánh giá đã khóa. |
 | [Batch ML-04](docs/app-ml/DEMO-defense.md) | Dùng 720 tệp giờ cuối của bộ holdout để dự báo cho 20 repo trong kỳ 06/02–07/03/2026 UTC. Container tạo batch khi khởi động lần đầu. |
